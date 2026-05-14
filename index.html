@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sahifa — Plain Text to PDF</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link id="template-stylesheet" rel="stylesheet" href="templates/article.css" />
+  <style>
+    /* Prevent Tailwind from fighting template styles inside the paper */
+    #preview-content * { box-sizing: border-box; }
+
+    /* Dim placeholder text against the dark editor */
+    #editor::placeholder { color: #52525b; }
+
+    /* Thin scrollbars for the dark panels */
+    #editor::-webkit-scrollbar              { width: 5px; }
+    #editor::-webkit-scrollbar-track        { background: transparent; }
+    #editor::-webkit-scrollbar-thumb        { background: #3f3f46; border-radius: 3px; }
+
+    .preview-scroll::-webkit-scrollbar       { width: 7px; }
+    .preview-scroll::-webkit-scrollbar-track { background: #1c1c1e; }
+    .preview-scroll::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+  </style>
+</head>
+
+<!--
+  Shell colour palette
+  ─────────────────────────────────────
+  zinc-950  #09090b   header / controls bar
+  zinc-900  #18181b   editor textarea
+  zinc-800  #27272a   borders, select bg
+  zinc-700  #3f3f46   subtle borders
+  #222222   desk/workspace behind the paper
+-->
+<body class="flex flex-col bg-zinc-950 text-zinc-100"
+      style="height: 100dvh; overflow: hidden;">
+
+  <!-- ── Header ── -->
+  <header class="shrink-0 bg-zinc-950 border-b border-zinc-800 px-6 py-3
+                 flex items-center justify-between">
+    <div class="flex items-baseline gap-3">
+      <span class="text-base font-semibold tracking-tight text-white">Sahifa</span>
+      <span class="text-sm text-zinc-500">Plain Text to PDF</span>
+    </div>
+    <span class="hidden sm:block text-xs text-zinc-600">
+      Turn plain text into polished PDFs.
+    </span>
+  </header>
+
+  <!-- ── Two-panel layout ── -->
+  <main class="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+
+    <!-- ─── Left panel : editor ─── -->
+    <section id="editor-panel"
+             class="flex flex-col w-full md:w-1/2 bg-zinc-900
+                    border-b md:border-b-0 md:border-r border-zinc-800"
+             style="min-height: 50vh; max-height: 50vh; height: 50vh;">
+
+      <!-- Controls bar -->
+      <div class="shrink-0 flex flex-wrap items-center gap-2 px-4 py-2.5
+                  border-b border-zinc-800 bg-zinc-950">
+
+        <label for="template-select"
+               class="text-xs font-medium text-zinc-400 uppercase tracking-wide">
+          Template
+        </label>
+        <select id="template-select"
+                class="text-sm border border-zinc-700 rounded px-2 py-1
+                       bg-zinc-800 text-zinc-200
+                       focus:outline-none focus:ring-2 focus:ring-indigo-500
+                       focus:border-transparent cursor-pointer">
+          <option value="article">Article</option>
+          <option value="report">Report</option>
+          <option value="letter">Letter</option>
+        </select>
+
+        <div class="flex gap-2 ml-auto">
+          <button id="btn-sample"
+                  class="text-sm px-3 py-1 rounded border border-zinc-700
+                         text-zinc-300 hover:bg-zinc-800 transition-colors
+                         focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            Load Sample
+          </button>
+          <button id="btn-clear"
+                  class="text-sm px-3 py-1 rounded border border-zinc-700
+                         text-zinc-300 hover:bg-zinc-800 transition-colors
+                         focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            Clear
+          </button>
+          <button id="btn-pdf"
+                  class="text-sm px-4 py-1 rounded bg-indigo-600 text-white
+                         font-medium hover:bg-indigo-700 transition-colors
+                         focus:outline-none focus:ring-2 focus:ring-indigo-500
+                         focus:ring-offset-1 focus:ring-offset-zinc-950
+                         disabled:opacity-50 disabled:cursor-not-allowed">
+            Generate PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Textarea — fills remaining height via absolute positioning -->
+      <div class="relative flex-1 min-h-0">
+        <textarea id="editor"
+                  class="absolute inset-0 w-full h-full p-4
+                         text-sm text-zinc-200 leading-relaxed
+                         bg-zinc-900 resize-none focus:outline-none"
+                  placeholder="Paste or type your text here. The first line becomes your document title."
+                  spellcheck="true"
+                  autocomplete="off"></textarea>
+      </div>
+
+      <!-- Status bar -->
+      <div class="shrink-0 flex justify-between items-center px-4 py-1.5
+                  border-t border-zinc-800 bg-zinc-950 text-xs text-zinc-500">
+        <span id="word-count">0 words</span>
+        <span id="save-indicator">Draft saved</span>
+      </div>
+    </section>
+
+    <!-- ─── Right panel : paper preview ─── -->
+    <section class="flex flex-col w-full md:w-1/2 flex-1 min-h-0"
+             style="min-height: 50vh;">
+
+      <!-- Preview panel header -->
+      <div class="shrink-0 flex items-center justify-between px-4 py-2.5
+                  border-b border-zinc-800 bg-zinc-950">
+        <span class="text-xs font-medium text-zinc-400 uppercase tracking-wide">
+          Preview
+        </span>
+        <span id="template-label" class="text-xs text-zinc-500">Article</span>
+      </div>
+
+      <!--
+        Dark "desk" workspace — the paper sits on top of this.
+        background: #222 is darker than zinc-900 to separate it from the editor.
+      -->
+      <div class="preview-scroll flex-1 overflow-y-auto overflow-x-auto"
+           style="background: #222222; padding: 32px 24px;">
+
+        <!--
+          A4 paper — white page with realistic drop shadow.
+          PDF is rendered from a clone of #preview-content (see app.js),
+          so this wrapper is purely visual.
+        -->
+        <div id="preview-wrapper"
+             class="bg-white mx-auto"
+             style="width: 210mm;
+                    min-height: 297mm;
+                    padding: 20mm 22mm;
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.4),
+                                0 8px 32px rgba(0,0,0,0.5);
+                    border-top: 1px solid rgba(255,255,255,0.06);">
+          <div id="preview-content"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CDN — marked before html2pdf before app.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Make panels fill the viewport height correctly on desktop -->
+  <script>
+    function fixPanelHeight() {
+      const headerH = document.querySelector('header').offsetHeight;
+      const remaining = window.innerHeight - headerH;
+      const editorPanel = document.getElementById('editor-panel');
+      const previewSection = document.querySelector('section:last-of-type');
+
+      if (window.innerWidth >= 768) {
+        editorPanel.style.cssText =
+          `min-height:${remaining}px;max-height:${remaining}px;height:${remaining}px;`;
+        previewSection.style.minHeight = remaining + 'px';
+      } else {
+        editorPanel.style.cssText =
+          'min-height:50vh;max-height:50vh;height:50vh;';
+        previewSection.style.minHeight = '50vh';
+      }
+    }
+    fixPanelHeight();
+    window.addEventListener('resize', fixPanelHeight);
+  </script>
+</body>
+</html>

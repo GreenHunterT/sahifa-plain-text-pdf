@@ -1,0 +1,177 @@
+/*
+ * Article template — elegant long-form reading style.
+ * Designed for essays, research pieces, and analytical documents.
+ */
+
+#preview-content {
+  font-family: Georgia, 'Times New Roman', Times, serif;
+  font-size: 10.5pt;
+  line-height: 1.82;
+  color: #1a1a1a;
+  background-color: #ffffff;
+}
+
+/* ── Headings ── */
+
+#preview-content h1 {
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #111;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.3px;
+}
+
+#preview-content h2 {
+  font-size: 14pt;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 30px 0 8px 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #ddd;
+}
+
+#preview-content h3 {
+  font-size: 11.5pt;
+  font-weight: 600;
+  color: #222;
+  margin: 22px 0 6px 0;
+}
+
+#preview-content h4,
+#preview-content h5,
+#preview-content h6 {
+  font-size: 10.5pt;
+  font-weight: 600;
+  color: #333;
+  margin: 16px 0 4px 0;
+}
+
+/* ── Body text ── */
+
+#preview-content p {
+  margin: 0 0 14px 0;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+#preview-content strong {
+  font-weight: 700;
+  color: #111;
+}
+
+#preview-content em {
+  font-style: italic;
+  color: #2a2a2a;
+}
+
+/* ── Blockquote ── */
+
+#preview-content blockquote {
+  margin: 20px 0;
+  padding: 4px 18px;
+  border-left: 3px solid #999;
+  color: #555;
+  font-style: italic;
+}
+
+#preview-content blockquote p {
+  margin-bottom: 0;
+  text-align: left;
+}
+
+/* ── Lists ── */
+
+#preview-content ul,
+#preview-content ol {
+  margin: 10px 0 14px 0;
+  padding-left: 22px;
+}
+
+#preview-content li {
+  margin-bottom: 6px;
+}
+
+#preview-content li > ul,
+#preview-content li > ol {
+  margin: 4px 0 4px 0;
+}
+
+/* ── Code ── */
+
+#preview-content code {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 9.5pt;
+  background: #f3f3f3;
+  padding: 1px 5px;
+  border-radius: 2px;
+  color: #2a2a2a;
+}
+
+#preview-content pre {
+  background: #f3f3f3;
+  padding: 14px 16px;
+  border-radius: 3px;
+  overflow-x: auto;
+  margin: 16px 0;
+  line-height: 1.5;
+}
+
+#preview-content pre code {
+  background: none;
+  padding: 0;
+  font-size: 9pt;
+}
+
+/* ── Table ── */
+
+#preview-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 10pt;
+}
+
+#preview-content th {
+  text-align: left;
+  font-weight: 600;
+  padding: 7px 10px;
+  border-bottom: 2px solid #222;
+  color: #111;
+}
+
+#preview-content td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  vertical-align: top;
+}
+
+#preview-content tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Horizontal rule ── */
+
+#preview-content hr {
+  border: none;
+  border-top: 1px solid #d0d0d0;
+  margin: 28px 0;
+}
+
+/* ── Links ── */
+
+#preview-content a {
+  color: #3730a3;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ── Images ── */
+
+#preview-content img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 16px auto;
+}
